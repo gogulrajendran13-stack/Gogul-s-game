@@ -9,7 +9,8 @@ interface GameCanvasProps {
 
 const GameCanvas: React.FC<GameCanvasProps> = ({ gameState, setGameState }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const requestRef = useRef<number>();
+  // Initialized with undefined to provide the required 1 argument for useRef in strict environments
+  const requestRef = useRef<number | undefined>(undefined);
   const mousePos = useRef({ x: 0, y: 0 });
 
   const update = useCallback(() => {

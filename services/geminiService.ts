@@ -1,7 +1,8 @@
 
 import { GoogleGenAI, Type } from "@google/genai";
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY || '' });
+// Initialize the Gemini client using the environment variable directly as per guidelines
+const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
 
 export const generateGameDesignDocument = async () => {
   try {
@@ -32,7 +33,8 @@ export const generateGameDesignDocument = async () => {
       }
     });
 
-    return JSON.parse(response.text);
+    // Access text property directly; handle potential undefined values gracefully
+    return JSON.parse(response.text ?? '{}');
   } catch (error) {
     console.error("GDD Generation failed:", error);
     return null;
@@ -53,9 +55,11 @@ export const generateGameArt = async (prompt: string) => {
       }
     });
 
-    for (const part of response.candidates[0].content.parts) {
-      if (part.inlineData) {
-        return `data:${part.inlineData.mimeType};base64,${part.inlineData.data}`;
+    if (response.candidates?.[0]?.content?.parts) {
+      for (const part of response.candidates[0].content.parts) {
+        if (part.inlineData) {
+          return `data:${part.inlineData.mimeType};base64,${part.inlineData.data}`;
+        }
       }
     }
     return null;
