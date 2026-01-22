@@ -24,12 +24,16 @@
         }
     </style>
     <script>
-        // Shim process.env to prevent ReferenceError in browser environments
-        window.process = {
+        // Comprehensive shim for process.env to ensure compatibility with library initializations
+        window.process = window.process || {
             env: {
-                API_KEY: "" // Will be populated by the environment or used as fallback
+                API_KEY: "" 
             }
         };
+        // Ensure API_KEY is at least an empty string to avoid constructor errors in libraries
+        if (!window.process.env.API_KEY) {
+            window.process.env.API_KEY = "";
+        }
     </script>
 <script type="importmap">
 {

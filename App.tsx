@@ -1,9 +1,9 @@
 
 import React, { useState, useEffect } from 'react';
-import { GameState, GAME_CONSTANTS } from './types';
-import GameCanvas from './components/GameCanvas';
-import HUD from './components/UI/HUD';
-import { generateGameDesignDocument, generateGameArt } from './services/geminiService';
+import { GameState, GAME_CONSTANTS } from './types.ts';
+import GameCanvas from './components/GameCanvas.tsx';
+import HUD from './components/UI/HUD.tsx';
+import { generateGameDesignDocument, generateGameArt } from './services/geminiService.ts';
 
 const INITIAL_STATE: GameState = {
   snake: Array.from({ length: GAME_CONSTANTS.INITIAL_LENGTH }, (_, i) => ({

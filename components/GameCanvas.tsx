@@ -1,6 +1,6 @@
 
 import React, { useRef, useEffect, useCallback } from 'react';
-import { GameState, GAME_CONSTANTS, SnakeSegment, Obstacle, Collectible } from '../types';
+import { GameState, GAME_CONSTANTS, SnakeSegment, Obstacle, Collectible } from '../types.ts';
 
 interface GameCanvasProps {
   gameState: GameState;
@@ -9,7 +9,6 @@ interface GameCanvasProps {
 
 const GameCanvas: React.FC<GameCanvasProps> = ({ gameState, setGameState }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  // Initialized with undefined to provide the required 1 argument for useRef in strict environments
   const requestRef = useRef<number | undefined>(undefined);
   const mousePos = useRef({ x: 0, y: 0 });
 
@@ -19,24 +18,22 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ gameState, setGameState }) => {
     setGameState(prev => {
       const { snake, obstacles, collectibles, speed, distance } = prev;
       
-      // 1. Move Head towards Mouse/Input
       const head = snake[0];
       const targetY = mousePos.current.y;
       const dy = targetY - head.y;
-      const newHeadY = head.y + dy * 0.15; // Smooth steering
+      const newHeadY = head.y + dy * 0.15;
       
       const newSnake: SnakeSegment[] = [{
-        x: head.x, // Head stays at fixed X in screen space
+        x: head.x,
         y: newHeadY,
         angle: Math.atan2(dy, 20)
       }];
 
-      // 2. Body Follow Logic
       for (let i = 1; i < snake.length; i++) {
         const prevSeg = newSnake[i - 1];
         const currentSeg = snake[i];
         
-        const dx = prevSeg.x - (currentSeg.x - speed); // Account for world scroll
+        const dx = prevSeg.x - (currentSeg.x - speed);
         const dy = prevSeg.y - currentSeg.y;
         const dist = Math.sqrt(dx * dx + dy * dy);
         
@@ -52,7 +49,6 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ gameState, setGameState }) => {
         }
       }
 
-      // 3. Move World (Obstacles & Collectibles)
       const updatedObstacles = obstacles
         .map(o => ({ ...o, x: o.x - speed }))
         .filter(o => o.x > -100);
@@ -61,7 +57,6 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ gameState, setGameState }) => {
         .map(c => ({ ...c, x: c.x - speed }))
         .filter(c => c.x > -100);
 
-      // 4. Spawn Logic
       if (Math.random() < 0.02) {
         updatedObstacles.push({
           id: Math.random().toString(),
@@ -82,11 +77,9 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ gameState, setGameState }) => {
         });
       }
 
-      // 5. Collisions
       let collision = false;
       const headPos = newSnake[0];
       
-      // Check Obstacles
       updatedObstacles.forEach(o => {
         if (headPos.x > o.x && headPos.x < o.x + o.width &&
             headPos.y > o.y && headPos.y < o.y + o.height) {
@@ -94,7 +87,6 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ gameState, setGameState }) => {
         }
       });
 
-      // Check Collectibles
       let scoreGain = 0;
       let shouldGrow = false;
       const filteredCollectibles = updatedCollectibles.filter(c => {
@@ -151,7 +143,6 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ gameState, setGameState }) => {
     const draw = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Background Track Lines
       ctx.strokeStyle = '#1e293b';
       ctx.lineWidth = 2;
       for (let i = 0; i < 5; i++) {
@@ -162,7 +153,6 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ gameState, setGameState }) => {
         ctx.stroke();
       }
 
-      // Draw Collectibles (Energy Bits)
       gameState.collectibles.forEach(c => {
         ctx.fillStyle = '#4ade80';
         ctx.shadowBlur = 15;
@@ -173,7 +163,6 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ gameState, setGameState }) => {
         ctx.shadowBlur = 0;
       });
 
-      // Draw Obstacles
       gameState.obstacles.forEach(o => {
         ctx.fillStyle = '#ef4444';
         ctx.shadowBlur = 10;
@@ -182,7 +171,6 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ gameState, setGameState }) => {
         ctx.shadowBlur = 0;
       });
 
-      // Draw Snake
       gameState.snake.forEach((seg, i) => {
         const size = Math.max(6, 15 - (i * 0.2));
         const alpha = Math.max(0.3, 1 - (i / gameState.snake.length));
@@ -195,11 +183,9 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ gameState, setGameState }) => {
         ctx.shadowBlur = i === 0 ? 20 : 5;
         ctx.shadowColor = '#38bdf8';
         
-        // Segment shape
         ctx.beginPath();
-        if (i === 0) { // Head
+        if (i === 0) { 
           ctx.ellipse(0, 0, size * 1.5, size, 0, 0, Math.PI * 2);
-          // Eyes
           ctx.fillStyle = 'white';
           ctx.beginPath();
           ctx.arc(5, -4, 2, 0, Math.PI * 2);
